@@ -1,11 +1,51 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="no">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Rio Sebastian | Portefølje</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+
 <body>
-    
+    <header class="site-header">
+        <div class="logo-name">
+            <a href="/hjem" class="logo-link">
+                <img class="logo-img" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Rio Sebastian – Hjem">
+                <span>Rio Sebastian</span>
+            </a>
+        </div>
+    </header>
+    <main>
+        <div class="kontakt-wrapper">
+            <h1>Kontakt meg</h1>
+            <p class="lead">Fyll inn skjemaet under, så hører du fra meg så fort som mulig. <br>
+                Eller send meg en e-post direkte på: <br>
+                <a href="mailto:rijaa005@osloskolen.no"> <strong>rijaa005@osloskolen.no </a>
+            </p>
+
+            <form class="kontakt-skjema">
+                <label for="navn">Ditt navn</label>
+                <input id="navn" type="text" placeholder="Fornavn Etternavn" required>
+
+                <label for="epost">Din e-post</label>
+                <input id="epost" type="email" placeholder="dinemail@osloskolen.no" required>
+
+                <label for="telefon">Telefonnummer</label>
+                <input id="telefon" type="tel" placeholder="21 64 64 64">
+
+                <label for="melding">Har du noen spørsmål?</label>
+                <textarea id="melding" class="custom-textarea" placeholder="Skriv meldingen her..." required></textarea>
+
+                <button type="submit" class="send-btn">Send</button>
+            </form>
+        </div>
+    </main>
+    <footer>
+        <p>&copy; 2025 Rio Sebastian Diaz Winger · <a href="mailto:rijaa005@osloskolen.no">rijaa005@osloskolen.no</a>
+        </p>
+    </footer>
 </body>
+
 </html>
