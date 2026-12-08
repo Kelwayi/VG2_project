@@ -1,8 +1,10 @@
+import os
 import subprocess
 import time
 
 import psutil
-from flask import Flask, jsonify, render_template
+import pymysql
+from flask import Flask, jsonify, redirect, render_template, request, url_for
 
 HOST = "0.0.0.0"
 PORT = 5001
@@ -57,10 +59,48 @@ def stats():
     return jsonify(get_stats())
 
 
-@app.route("/")
-@app.route("/hjem")
+@app.route("/", methods=["GET", "POST"])
+@app.route("/hjem", methods=["GET", "POST"])
 def hjem():
-    return render_template("index.html")
+    if request.method == "GET":
+        return render_template("index.html")
+
+    navn = request.form.get("navn", "").strip()
+    epost = request.form.get("epost", "").strip()
+    telefon = request.form.get("telefon", "").strip()
+    melding = request.form.get("melding", "").strip()
+
+    if not navn or not epost or not melding:
+        return render_template("index.html", error="Fyll inn navn, e-post og melding."), 400
+
+    if len(navn) > 100 or len(epost) > 254 or len(telefon) > 30 or len(melding) > 4000:
+        return render_template("index.html", error="Ett eller flere felt er for lange."), 400
+
+    password = os.getenv("CONTACT_DB_PASSWORD")
+    if not password:
+        app.logger.error("CONTACT_DB_PASSWORD is missing")
+        return render_template("index.html", error="Meldingen kunne ikke lagres."), 503
+
+    try:
+        with pymysql.connect(
+            host="localhost",
+            user="portfolio_app",
+            password=password,
+            database="portfolio",
+            charset="utf8mb4",
+        ) as db:
+            with db.cursor() as cursor:
+                cursor.execute(
+                    "INSERT INTO contact_messages (navn, epost, telefon, melding) "
+                    "VALUES (%s, %s, %s, %s)",
+                    (navn, epost, telefon or None, melding),
+                )
+            db.commit()
+    except pymysql.MySQLError:
+        app.logger.exception("Could not save contact message")
+        return render_template("index.html", error="Meldingen kunne ikke lagres."), 503
+
+    return redirect(url_for("hjem", sent=1), code=303)
 
 
 @app.route("/status")
