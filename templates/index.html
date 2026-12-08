@@ -22,21 +22,27 @@
             <h1>Kontakt meg</h1>
             <p class="lead">Fyll inn skjemaet under, så hører du fra meg så fort som mulig. <br>
                 Eller send meg en e-post direkte på: <br>
-                <a href="mailto:rijaa005@osloskolen.no"> <strong>rijaa005@osloskolen.no </a>
+                <a href="mailto:rijaa005@osloskolen.no"> <strong>rijaa005@osloskolen.no</strong></a>
             </p>
 
-            <form class="kontakt-skjema">
+            {% if error %}
+                <p>{{ error }}</p>
+            {% elif request.args.get("sent") == "1" %}
+                <p>Melding mottatt!</p>
+            {% endif %}
+
+            <form class="kontakt-skjema" method="post">
                 <label for="navn">Ditt navn</label>
-                <input id="navn" type="text" placeholder="Fornavn Etternavn" required>
+                <input id="navn" name="navn" maxlength="100" type="text" placeholder="Fornavn Etternavn" required>
 
                 <label for="epost">Din e-post</label>
-                <input id="epost" type="email" placeholder="dinemail@osloskolen.no" required>
+                <input id="epost" name="epost" maxlength="254" type="email" placeholder="dinemail@osloskolen.no" required>
 
                 <label for="telefon">Telefonnummer</label>
-                <input id="telefon" type="tel" placeholder="21 64 64 64">
+                <input id="telefon" name="telefon" maxlength="30" type="tel" placeholder="21 64 64 64">
 
                 <label for="melding">Har du noen spørsmål?</label>
-                <textarea id="melding" class="custom-textarea" placeholder="Skriv meldingen her..." required></textarea>
+                <textarea id="melding" name="melding" maxlength="4000" class="custom-textarea" placeholder="Skriv meldingen her..." required></textarea>
 
                 <button type="submit" class="send-btn">Send</button>
             </form>
