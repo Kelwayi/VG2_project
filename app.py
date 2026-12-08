@@ -34,11 +34,10 @@ def service_active(name):
         return False
 
 
-@app.route("/api/stats")
-def stats():
+def get_stats():
     mem = psutil.virtual_memory()
     disk = psutil.disk_usage("/")
-    return jsonify(
+    return dict(
         cpu=psutil.cpu_percent(interval=0.3),
         temp=cpu_temp(),
         ram=mem.percent,
@@ -53,6 +52,11 @@ def stats():
     )
 
 
+@app.route("/api/stats")
+def stats():
+    return jsonify(get_stats())
+
+
 @app.route("/")
 @app.route("/hjem")
 def hjem():
@@ -61,7 +65,7 @@ def hjem():
 
 @app.route("/status")
 def status():
-    return render_template("status.html")
+    return render_template("status.html", **get_stats())
 
 
 if __name__ == "__main__":

@@ -1,77 +1,26 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pi status</title>
-<style>
-  body { font-family: system-ui, sans-serif; background: #111; color: #eee;
-         margin: 0; padding: 1.5rem; }
-  h1 { margin-top: 0; }
-  .grid { display: grid; gap: 1rem;
-          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-  .card { background: #1e1e1e; border-radius: 10px; padding: 1rem; }
-  .label { color: #999; font-size: .85rem; }
-  .value { font-size: 1.8rem; margin: .3rem 0; }
-  .bar { background: #333; height: 8px; border-radius: 4px; overflow: hidden; }
-  .fill { height: 100%; background: #4caf50; width: 0; transition: width .4s; }
-  .warn { background: #ff9800; } .bad { background: #f44336; }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
-         margin-right: .4rem; background: #f44336; }
-  .dot.on { background: #4caf50; }
-</style>
+    <meta charset="utf-8">
+    <meta http-equiv="refresh" content="5">
+    <title>Pi status</title>
 </head>
 <body>
-<h1>Pi status</h1>
-<div class="grid">
-  <div class="card"><div class="label">CPU</div>
-    <div class="value" id="cpu">-</div><div class="bar"><div class="fill" id="cpu-bar"></div></div></div>
-  <div class="card"><div class="label">Temperature</div>
-    <div class="value" id="temp">-</div><div class="bar"><div class="fill" id="temp-bar"></div></div></div>
-  <div class="card"><div class="label">RAM</div>
-    <div class="value" id="ram">-</div><div class="bar"><div class="fill" id="ram-bar"></div></div>
-    <div class="label" id="ram-detail"></div></div>
-  <div class="card"><div class="label">Disk</div>
-    <div class="value" id="disk">-</div><div class="bar"><div class="fill" id="disk-bar"></div></div>
-    <div class="label" id="disk-detail"></div></div>
-  <div class="card"><div class="label">Load (1 / 5 / 15 min)</div>
-    <div class="value" id="load">-</div></div>
-  <div class="card"><div class="label">Uptime</div>
-    <div class="value" id="uptime">-</div></div>
-  <div class="card"><div class="label">Services</div><div id="services"></div></div>
-</div>
-<script>
-function setBar(id, pct) {
-  const el = document.getElementById(id);
-  el.style.width = Math.min(pct, 100) + "%";
-  el.className = "fill" + (pct > 90 ? " bad" : pct > 75 ? " warn" : "");
-}
-function fmtUptime(s) {
-  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600),
-        m = Math.floor(s % 3600 / 60);
-  return (d ? d + "d " : "") + h + "h " + m + "m";
-}
-async function update() {
-  try {
-    const r = await (await fetch("{{ url_for('stats') }}")).json();
-    document.getElementById("cpu").textContent = r.cpu + " %";           setBar("cpu-bar", r.cpu);
-    document.getElementById("temp").textContent = r.temp === null ? "n/a" : r.temp + " °C";
-    setBar("temp-bar", r.temp || 0);
-    document.getElementById("ram").textContent = r.ram + " %";           setBar("ram-bar", r.ram);
-    document.getElementById("ram-detail").textContent =
-      r.ram_used + " / " + r.ram_total + " MB";
-    document.getElementById("disk").textContent = r.disk + " %";         setBar("disk-bar", r.disk);
-    document.getElementById("disk-detail").textContent =
-      r.disk_used + " / " + r.disk_total + " GB";
-    document.getElementById("load").textContent = r.load.join(" / ");
-    document.getElementById("uptime").textContent = fmtUptime(r.uptime);
-    document.getElementById("services").innerHTML = Object.entries(r.services).map(([n, on]) =>
-      '<div><span class="dot' + (on ? " on" : "") + '"></span>' + n + "</div>"
-    ).join("");
-  } catch (e) { console.error(e); }
-}
-update();
-setInterval(update, 2000);
-</script>
+    <p><a href="{{ url_for('hjem') }}">Home</a></p>
+    <h1>Pi status</h1>
+    <ul>
+        <li>CPU: {{ cpu }}%</li>
+        <li>Temperature: {% if temp is none %}Unavailable{% else %}{{ temp }} °C{% endif %}</li>
+        <li>RAM: {{ ram }}% ({{ ram_used }} / {{ ram_total }} MiB)</li>
+        <li>Disk: {{ disk }}% ({{ disk_used }} / {{ disk_total }} GiB)</li>
+        <li>Load (1 / 5 / 15 min): {{ load | join(' / ') }}</li>
+        <li>Uptime: {{ uptime // 3600 }}h {{ uptime % 3600 // 60 }}m</li>
+    </ul>
+    <h2>Services</h2>
+    <ul>
+        {% for name, active in services.items() %}
+        <li>{{ name }}: {{ 'Active' if active else 'Not active or unavailable' }}</li>
+        {% endfor %}
+    </ul>
 </body>
 </html>
